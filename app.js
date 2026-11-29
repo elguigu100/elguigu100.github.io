@@ -81,9 +81,10 @@
   function print(text,style){const p=document.createElement('p');p.textContent=text;if(style)p.className=style;output.append(p);while(output.children.length>32)output.firstElementChild.remove();output.scrollTop=output.scrollHeight;}
   function go(id){location.hash=id;active(id);closeMenu();}
   const commands={
-    help:()=>print('proyectos · formación · credenciales · contacto · about · tema · limpiar'),
+    help:()=>print('proyectos · formación · java · credenciales · contacto · about · tema · limpiar'),
     proyectos:()=>{print('Administrativo: gestión de clientes, planillas y cobranzas. Tabletop Utilities: herramientas para juegos de mesa en Android.');go('proyectos');},
     formacion:()=>{print('UTEC · TI. Primer año aprobado: 94 créditos, sin materias pendientes.');go('formacion');},
+    java:()=>{print('Practicá Java en el laboratorio.');go('laboratorio');},
     credenciales:()=>{print('AWS Cloud Quest: Cloud Practitioner — Training Badge. Cursos: AWS Security Fundamentals e Introduction to Generative AI — Art of the Possible.');go('credenciales');},
     contacto:()=>{print(email+' · LinkedIn y GitHub disponibles en Contacto.');go('contacto');},
     about:()=>print('Soy Guillermo Biemmi, estudiante de TI en UTEC. Desarrollo proyectos personales y sigo aprendiendo sobre cloud e infraestructura.'),

@@ -1,0 +1,54 @@
+.java-lab {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.java-lab-controls {
+  display: grid;
+  gap: 14px;
+  padding: clamp(15px, 3vw, 24px);
+}
+.java-lab-controls label, .java-lab-console h3 {
+  display: block;
+  font: .78rem var(--mono);
+  color: var(--green);
+  margin-bottom: 8px;
+}
+.java-lab-controls select, .java-lab-controls input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: .87rem var(--mono);
+}
+.java-lab-controls select:focus-visible, .java-lab-console pre:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.java-lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.java-lab-actions .button { padding: 9px 12px; }
+.java-lab-console {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.java-lab-console > div { padding: clamp(14px, 2vw, 24px); min-width: 0; }
+.java-lab-console > div + div { border-left: 1px solid var(--border); }
+.java-lab-console pre { margin: 0; overflow: auto; font: .79rem/1.65 var(--mono); }
+.java-lab-help { color: var(--muted); font-size: .86rem; }
+.java-lab-controls summary { width: fit-content; color: var(--green); cursor: pointer; }
+.java-lab-console [data-java-output] { color: var(--green); min-height: 2em; }
+@media (max-width: 680px) {
+  .java-lab-console { grid-template-columns: minmax(0, 1fr); }
+  .java-lab-console > div + div { border-left: 0; border-top: 1px solid var(--border); }
+}

@@ -8,6 +8,7 @@
   <title>Guillermo Biemmi · Desarrollo & cloud</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./java-lab.css">
 </head>
 <body>
   <a class="skip-link" href="#contenido">Ir al contenido</a>
@@ -31,6 +32,7 @@
         <a href="#inicio" aria-current="location"><svg><use href="#i-code"/></svg>Inicio<span class="nav-index" aria-hidden="true">/</span></a>
         <a href="#proyectos"><svg><use href="#i-grid"/></svg>Proyectos</a>
         <a href="#formacion"><svg><use href="#i-book"/></svg>Formación</a>
+        <a href="#laboratorio"><svg><use href="#i-book"/></svg>Laboratorio Java</a>
         <a href="#herramientas"><svg><use href="#i-code"/></svg>Herramientas</a>
         <a href="#credenciales"><svg><use href="#i-award"/></svg>Credenciales</a>
         <a href="#contacto"><svg><use href="#i-mail"/></svg>Contacto</a>
@@ -55,6 +57,39 @@
 
       <section id="formacion" class="section-anchor section-space" aria-labelledby="education-title"><div class="section-heading"><div><p class="eyebrow">~/formación</p><h2 id="education-title">La base detrás del código<span>.</span></h2></div></div><div class="education-layout"><div class="education-main"><span class="outline-label">UTEC · TECNOLOGÍAS DE LA INFORMACIÓN</span><h3>Primer año aprobado.<br>El aprendizaje continúa.</h3><p>94 créditos y ninguna materia pendiente. Promedio académico actual: <strong>4,22 / 5</strong>. Una base académica que llevo a la práctica en proyectos personales.</p><div class="education-note"><span aria-hidden="true">&gt;</span><p>Mi próximo foco: profundizar en redes e infraestructura, conectando lo que desarrollo con la forma en que se despliega y opera.</p></div></div><dl class="knowledge-list"><div><dt>Programación</dt><dd>Java, algoritmos y patrones de diseño.</dd></div><div><dt>Calidad de software</dt><dd>Testing y validación de comportamientos.</dd></div><div><dt>Datos</dt><dd>SQL y bases de datos.</dd></div><div><dt>Seguridad y cloud</dt><dd>Fundamentos de seguridad y computación en la nube.</dd></div></dl></div></section>
 
+      <section id="laboratorio" class="section-anchor section-space" aria-labelledby="java-lab-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">~/laboratorio</p><h2 id="java-lab-title">Practicá Java<span>.</span></h2></div>
+        </div>
+        <div class="java-lab">
+          <div class="terminal-title"><span class="terminal-dot" aria-hidden="true"></span>Laboratorio de Java<span class="file-extension">Main.java</span></div>
+          <div class="java-lab-controls">
+            <div>
+              <label for="java-exercise">Ejercicio</label>
+              <select id="java-exercise"></select>
+            </div>
+            <p id="java-challenge" data-java-challenge></p>
+            <div class="java-lab-console">
+              <div><h3 id="java-source-title">Código</h3><pre tabindex="0" aria-labelledby="java-source-title"><code data-java-code></code></pre></div>
+              <div><h3>Salida esperada</h3><pre data-java-output></pre></div>
+            </div>
+            <form>
+              <label for="java-answer">¿Qué va en <code>___</code>?</label>
+              <input id="java-answer" aria-describedby="java-challenge" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" required>
+              <div class="java-lab-actions">
+                <button type="submit" class="button button-primary">Comprobar</button>
+                <button type="button" class="button button-secondary" data-java-solution>Ver solución</button>
+                <button type="button" class="button button-secondary" data-java-download>Descargar Main.java</button>
+              </div>
+            </form>
+            <p role="status" data-java-status></p>
+            <details><summary>Ver pista</summary><p class="java-lab-help" data-java-hint></p></details>
+            <p class="java-lab-help">Para ejecutar el ejemplo descargado desde tu terminal con JDK 11 o posterior, usá <code>java Main.java</code>.</p>
+          </div>
+        </div>
+        <noscript>Activá JavaScript para usar el laboratorio.</noscript>
+      </section>
+
       <section id="herramientas" class="section-anchor section-space" aria-labelledby="tools-title">
         <div class="section-heading"><div><p class="eyebrow">~/herramientas</p><h2 id="tools-title">Lo que llevo a la práctica<span>.</span></h2></div></div>
         <div class="tools-grid">
@@ -76,5 +111,6 @@
   <dialog id="project-dialog" class="project-dialog" aria-labelledby="project-dialog-title"><button type="button" class="dialog-close" aria-label="Cerrar detalle del proyecto">Cerrar <span aria-hidden="true">×</span></button><div id="project-dialog-content"></div></dialog>
   <script src="./downloads.js"></script>
   <script src="./app.js"></script>
+  <script src="./java-lab.js"></script>
 </body>
 </html>
