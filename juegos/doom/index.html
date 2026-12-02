@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>DOOM v1.9 Shareware</title>
+  <link rel="stylesheet" href="https://v8.js-dos.com/latest/js-dos.css">
+  <style>
+    html,body,#dos { height:100%; margin:0 }
+    body { background:#080d0a; color:#e4ece6; font:1rem system-ui }
+    #status { position:absolute; inset:0; display:grid; place-items:center; margin:0; text-align:center }
+    #status[hidden] { display:none }
+  </style>
+</head>
+<body>
+  <div id="dos"></div>
+  <p id="status" role="status">Cargando emulador…</p>
+  <script src="https://v8.js-dos.com/latest/js-dos.js"></script>
+  <script>
+    const status = document.querySelector('#status');
+    if (typeof Dos === 'function') {
+      status.hidden = true;
+      Dos(document.querySelector('#dos'), {
+        url: './doom-mbf.jsdos', autoStart: true, renderAspect: '4/3',
+        imageRendering: 'pixelated', fsChanges: {local: false}
+      }).setNoCloud(true);
+    } else {
+      status.textContent = 'No se pudo cargar js-dos. Cerrá la ventana y volvé a intentar.';
+    }
+  </script>
+</body>
+</html>

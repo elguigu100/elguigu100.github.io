@@ -8,13 +8,13 @@
   const close = player.querySelector('button');
   const games = new Map([
     ['jill', { title: 'Jill of the Jungle v1.0 Shareware', executable: 'JILL.BAT' }],
-    ['xargon', { title: 'Xargon', executable: 'XARGON.BAT' }]
+    ['xargon', { title: 'Xargon', executable: 'XARGON.BAT' }],
+    ['doom', { title: 'DOOM v1.9 Shareware', executable: 'MBF.EXE' }]
   ]);
   const localPreview = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
   if (localPreview) {
     section.querySelectorAll('[data-dos-preview-only]').forEach(item => { item.hidden = false; });
     for (const [name, game] of Object.entries({
-      doom: { title: 'DOOM v1.9 Shareware', executable: 'DOOM.EXE' },
       wolf3d: { title: 'Wolfenstein 3D v1.4 Shareware', executable: 'WOLF3D.EXE' },
       tyrian: { title: 'Tyrian 2000 v3.0', executable: 'TYRIAN.EXE' }
     })) games.set(name, game);
@@ -70,7 +70,8 @@
       print(game ? 'Escribí ' + name + ' para jugar o cd.. para volver.' :
         folders.length ? 'Usá DIR y entrá con CD seguido del nombre de la carpeta.' : 'Escribí cd juegos para entrar.');
     } else if (command === 'cls') log.replaceChildren();
-    else if (game && (command === name || command === game.executable.toLowerCase())) openGame(name, game);
+    else if (game && (command === name || command === game.executable.toLowerCase() ||
+      (name === 'doom' && command === 'doom.exe'))) openGame(name, game);
     else print('Comando o carpeta no disponible. Escribí HELP.');
     prompt.textContent = currentPath() + '>';
   });
