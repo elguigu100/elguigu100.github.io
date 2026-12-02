@@ -7,13 +7,13 @@
   const player = section.querySelector('[data-dos-player]');
   const close = player.querySelector('button');
   const games = new Map([
-    ['jill', { title: 'Jill of the Jungle v1.0 Shareware', executable: 'JILL.BAT' }]
+    ['jill', { title: 'Jill of the Jungle v1.0 Shareware', executable: 'JILL.BAT' }],
+    ['xargon', { title: 'Xargon', executable: 'XARGON.BAT' }]
   ]);
   const localPreview = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
   if (localPreview) {
     section.querySelectorAll('[data-dos-preview-only]').forEach(item => { item.hidden = false; });
     for (const [name, game] of Object.entries({
-      xargon: { title: 'Xargon', executable: 'XARGON.BAT' },
       doom: { title: 'DOOM v1.9 Shareware', executable: 'DOOM.EXE' },
       wolf3d: { title: 'Wolfenstein 3D v1.4 Shareware', executable: 'WOLF3D.EXE' },
       tyrian: { title: 'Tyrian 2000 v3.0', executable: 'TYRIAN.EXE' }
