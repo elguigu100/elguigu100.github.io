@@ -9,6 +9,7 @@
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./java-lab.css">
+  <link rel="stylesheet" href="./dos-preview.css?v=5">
 </head>
 <body>
   <a class="skip-link" href="#contenido">Ir al contenido</a>
@@ -104,6 +105,40 @@
       <section class="terminal-section section-space" aria-labelledby="terminal-heading"><div class="terminal-title"><span class="terminal-dot" aria-hidden="true"></span><h2 id="terminal-heading">portfolio.sh</h2><span class="terminal-hint">INTERACTIVO</span></div><div id="terminal-output" class="terminal-output" role="log" aria-live="polite" aria-relevant="additions"><p><span class="code-string">Bienvenido a mi portfolio.</span> Escribí <strong>help</strong> para explorar.</p></div><form id="terminal-form" autocomplete="off"><label for="terminal-input"><span aria-hidden="true">visitante@guillermo:~$</span><span class="sr-only">Comando del portfolio</span></label><input id="terminal-input" name="command" type="text" maxlength="80" spellcheck="false" placeholder="help" aria-describedby="terminal-help"><button type="submit" class="terminal-submit">Ejecutar</button></form><p id="terminal-help" class="terminal-help">Comandos: help · proyectos · formación · credenciales · contacto · tema · limpiar</p></section>
 
       <section id="contacto" class="section-anchor contact-section section-space" aria-labelledby="contact-title"><p class="eyebrow">~/contacto</p><h2 id="contact-title">El próximo paso empieza<br>con una conversación<span>_</span></h2><p>¿Querés conocer más sobre un proyecto o intercambiar ideas sobre tecnología? Podés encontrarme acá.</p><div class="contact-links"><a class="email-link" href="mailto:GuillermoBiemmi02@gmail.com">GuillermoBiemmi02@gmail.com</a><button class="icon-button" type="button" id="copy-email" aria-label="Copiar correo electrónico"><svg><use href="#i-copy"/></svg></button></div><p id="copy-status" class="copy-status" role="status"></p><div class="social-links"><a href="https://www.linkedin.com/in/guillermo-biemmi-7505232b5" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/elguigu100" target="_blank" rel="noopener noreferrer">GitHub</a></div></section>
+      <section id="juegos-dos" class="terminal-section section-anchor section-space" aria-labelledby="dos-heading">
+        <div class="terminal-title"><span class="terminal-dot" aria-hidden="true"></span><h2 id="dos-heading">Consola retro</h2></div>
+        <p class="dos-intro">Si el CV no te convenció, todavía queda una partida.</p>
+        <div class="terminal-output" role="log" aria-live="polite"><p>Consola DOS · comandos simulados</p><p>Escribí CD JUEGOS y después DIR.</p></div>
+        <form class="dos-prompt" autocomplete="off">
+          <label for="dos-command"><span data-dos-prompt aria-hidden="true">C:\&gt;</span><span class="sr-only">Comando DOS</span></label>
+          <input id="dos-command" maxlength="60" spellcheck="false" autocapitalize="off" placeholder="cd juegos">
+          <button class="terminal-submit" type="submit">Ejecutar</button>
+        </form>
+        <p class="terminal-help">Comandos: cd · dir · cd.. · help · cls</p>
+        <details class="dos-credits">
+          <summary>Créditos y licencias</summary>
+          <ul>
+            <li><strong>js-dos</strong> · Emulador de Alexander Guryanov, GPL v2.
+              <a href="https://github.com/caiiiycuk/js-dos">Código fuente</a> ·
+              <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">Licencia GPL v2</a></li>
+            <li data-dos-preview-only hidden><strong>DOOM 1.9 Shareware</strong> · Episodio 1 de id Software.
+              <a href="https://www.gamers.org/pub/idgames/idstuff/doom/doom19s.txt">Ficha de la edición</a> ·
+              <a href="https://sources.debian.org/src/doom-wad-shareware/1.9.fixed-4/debian/copyright">Términos shareware y permiso para DOOM1.WAD</a></li>
+            <li data-dos-preview-only hidden><strong>Xargon</strong> · Juego de Allen Pilgrim.
+              <a href="https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.1/html/sv/games/xargon/20150826.2/index.html">Edición y licencia freeware en FreeDOS</a></li>
+            <li data-dos-preview-only hidden><strong>Wolfenstein 3D v1.4 Shareware</strong> · Episodio 1 de id Software.
+              <a href="https://archive.org/details/wolf3dsw">Ficha de la copia de prueba</a></li>
+            <li><strong>Jill of the Jungle v1.0 Shareware</strong> · Episodio 1 de Epic MegaGames.
+              Términos originales en el archivo <code>VENDOR.DOC</code> incluido en el paquete.</li>
+            <li data-dos-preview-only hidden><strong>Tyrian 2000 v3.0</strong> · Juego de Eclipse, publicado por XSIV Games.
+              <a href="https://www.dosgamesarchive.com/file/tyrian-2000/tyrianfull">Referencia del lanzamiento freeware</a>.
+              Permiso de redistribución de este paquete web pendiente de confirmar.</li>
+          </ul>
+        </details>
+        <dialog class="project-dialog dos-player" data-dos-player aria-label="Juego de DOS">
+          <button type="button" class="dialog-close" autofocus>Volver a la consola <span aria-hidden="true">×</span></button>
+        </dialog>
+      </section>
     </main>
     <footer><span>Guillermo Biemmi <span class="footer-slash">/</span> <span id="footer-year">2026</span></span><span>Aprender · Construir · Mejorar</span><a href="#inicio">Volver al inicio</a></footer>
   </div>
@@ -111,6 +146,7 @@
   <dialog id="project-dialog" class="project-dialog" aria-labelledby="project-dialog-title"><button type="button" class="dialog-close" aria-label="Cerrar detalle del proyecto">Cerrar <span aria-hidden="true">×</span></button><div id="project-dialog-content"></div></dialog>
   <script src="./downloads.js"></script>
   <script src="./app.js"></script>
+  <script src="./dos-preview.js?v=9"></script>
   <script src="./java-lab.js?v=2"></script>
 </body>
 </html>

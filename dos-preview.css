@@ -1,0 +1,54 @@
+.dos-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px 20px;
+  font: .8rem var(--mono);
+}
+.dos-prompt label { color: var(--green); }
+.dos-prompt input {
+  flex: 1 1 7rem;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 7px 9px;
+}
+.dos-player { width: min(94vw, 720px); padding: clamp(12px, 3vw, 24px); }
+.dos-player iframe {
+  display: block;
+  width: 100%;
+  height: min(55vh, 440px);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #080d0a;
+}
+#juegos-dos {
+  color-scheme: dark;
+  background: #090909;
+  color: #d0d0d0;
+  border-color: #494949;
+}
+#juegos-dos .terminal-title { background: #222; border-color: #494949; color: #ececec; }
+.dos-intro { padding: 16px 24px 0; font: .85rem/1.6 var(--mono); color: #e8e8e8; }
+#juegos-dos .terminal-output {
+  color: inherit;
+  min-height: 180px;
+  white-space: pre-wrap;
+}
+#juegos-dos .terminal-output p { margin-bottom: 0; }
+#juegos-dos .terminal-help { color: #bcbcbc; border-color: #494949; }
+#juegos-dos .dos-prompt label { color: #ececec; white-space: nowrap; }
+#juegos-dos .dos-prompt input { color: #ececec; background: #090909; border-color: #494949; font: inherit; }
+#juegos-dos .terminal-submit { color: #ececec; border-color: #494949; }
+.dos-credits {
+  border-top: 1px solid #494949;
+  padding: 12px 24px;
+  font: .78rem/1.6 var(--mono);
+}
+.dos-credits summary { width: fit-content; cursor: pointer; }
+.dos-credits ul { margin: 10px 0 0; padding-left: 18px; }
+.dos-credits li + li { margin-top: 8px; }
+.dos-credits a { color: #ececec; text-decoration: underline; }
