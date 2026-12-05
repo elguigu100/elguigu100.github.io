@@ -30,3 +30,6 @@ html[data-theme=light]{color-scheme:light;--bg:#f3f7f4;--sidebar:#edf3ee;--surfa
 .admin-main-preview{margin:24px 0}.admin-main-preview figcaption{font-size:.85rem;color:var(--muted);margin-top:8px}.admin-screens{margin:24px 0}.admin-screens summary{cursor:pointer;color:var(--green);padding:12px 0}
 
 .admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px}.admin-tabs button{padding:10px 13px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}.admin-tabs button[aria-selected="true"]{background:var(--green-deep);color:var(--green);border-color:var(--green)}.admin-feature[hidden]{display:none!important}.admin-feature h3{margin-bottom:8px}.admin-feature img{width:100%;height:auto;border-radius:6px;border:1px solid var(--border);display:block}.admin-caption{font-size:.8rem!important;color:var(--muted)}.admin-showcase{margin:26px 0}.admin-feature{min-width:0}
+ .badge-panel-additional { margin-top: 18px; }
+ .badge-skills { list-style: none; padding: 0; margin-top: 0; }
+ .badge-skills span { display: inline-block; padding: 4px 9px; border: 1px solid var(--border); border-radius: 3px; color: var(--muted); font: .7rem var(--mono); }
