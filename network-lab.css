@@ -1,0 +1,30 @@
+.network-lab { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: clamp(18px, 3vw, 30px); }
+.network-lab p, .network-lab li { font-size: 1rem; }
+.network-lab h3 { font-size: 1.2rem; margin-bottom: 10px; }
+.network-lab h4 { font-size: 1rem; margin: 18px 0 8px; }
+.network-lab > * + * { margin-top: 22px; }
+.network-lab .net-intro { color: var(--muted); }
+.network-lab .net-topology { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 20px 0; flex-wrap: wrap; font-family: var(--mono); }
+.net-device { padding: 12px; border: 1px solid var(--border); text-align: center; border-radius: 5px; }
+.net-device small { display: block; color: var(--muted); font-size: .875rem; }
+.net-link { flex: 1; max-width: 80px; min-width: 15px; height: 2px; background: var(--green); }
+.network-lab details { border-top: 1px solid var(--border); padding-top: 16px; }
+.network-lab summary { cursor: pointer; color: var(--green); font-weight: 600; }
+.network-lab li + li { margin-top: 8px; }
+.network-lab code, .network-lab pre { font-family: var(--mono); }
+.network-lab pre { background: var(--bg); padding: 16px; border-radius: 4px; overflow-x: auto; font-size: .9rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.net-table-wrap { overflow-x: auto; }
+.network-lab table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+.network-lab th, .network-lab td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: .95rem; }
+.network-lab th { color: var(--green); }
+.net-controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.network-lab select, .network-lab input { color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 10px; font-size: 1rem; min-width: 0; }
+.net-controls select { max-width: 100%; }
+.net-console { border: 1px solid var(--border); border-radius: 5px; padding: 16px; }
+.network-lab .net-output { height: 230px; overflow: auto; margin: 12px 0; }
+.net-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.net-form label { font-family: var(--mono); color: var(--green); }
+.net-form input { flex: 1; width: 180px; font-family: var(--mono); }
+.network-lab .net-status { min-height: 3em; color: var(--green); margin-top: 14px; }
+.network-lab .net-reference a { text-decoration: underline; }
+@media (max-width: 600px) { .net-form .button { width: 100%; } .net-device { font-size: .9rem; padding: 9px; } .network-lab th, .network-lab td { padding: 8px; } }
