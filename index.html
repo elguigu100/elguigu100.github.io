@@ -9,6 +9,7 @@
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=cisco">
   <link rel="stylesheet" href="./java-lab.css">
+  <link rel="stylesheet" href="./network-lab.css">
   <link rel="stylesheet" href="./dos-preview.css?v=5">
 </head>
 <body>
@@ -34,6 +35,7 @@
         <a href="#proyectos"><svg><use href="#i-grid"/></svg>Proyectos</a>
         <a href="#formacion"><svg><use href="#i-book"/></svg>Formación</a>
         <a href="#laboratorio"><svg><use href="#i-book"/></svg>Laboratorio Java</a>
+        <a href="#laboratorio-redes">Laboratorio de redes</a>
         <a href="#herramientas"><svg><use href="#i-code"/></svg>Herramientas</a>
         <a href="#credenciales"><svg><use href="#i-award"/></svg>Credenciales</a>
         <a href="#contacto"><svg><use href="#i-mail"/></svg>Contacto</a>
@@ -90,6 +92,76 @@
           </div>
         </div>
         <noscript>Activá JavaScript para usar el laboratorio.</noscript>
+      </section>
+
+      <section id="laboratorio-redes" class="section-anchor section-space" aria-labelledby="network-title">
+        <div class="section-heading"><div><p class="eyebrow">~/laboratorio-redes</p><h2 id="network-title">Practicá redes<span>.</span></h2></div></div>
+        <div class="network-lab" data-network-lab>
+          <p class="net-intro">Una práctica personal a partir de mi formación en Cisco Networking Academy. Armá la topología en Packet Tracer o practicá los comandos en esta consola didáctica simulada. La consola funciona dentro del navegador y reproduce un conjunto limitado de comandos, con direcciones y resultados de ejemplo.</p>
+          <div class="net-topology" aria-label="PC-A conectado a SW1, conectado a PC-B">
+            <div class="net-device">PC-A<small>192.168.10.10/24</small></div><span class="net-link" aria-hidden="true"></span>
+            <div class="net-device">SW1 · 2960<small>VLAN 1 · 192.168.10.2</small></div><span class="net-link" aria-hidden="true"></span>
+            <div class="net-device">PC-B<small>192.168.10.20/24</small></div>
+          </div>
+          <details open><summary>Preparar el ejercicio en Packet Tracer</summary>
+            <ol>
+              <li>Colocá dos PC-PT y un switch 2960 en un archivo nuevo. Conectá FastEthernet0 de PC-A a Fa0/1 de SW1 y FastEthernet0 de PC-B a Fa0/2 con cable de cobre directo.</li>
+              <li>En cada PC abrí Desktop, IP Configuration y elegí Static. Asigná las direcciones indicadas arriba y la máscara 255.255.255.0. Los equipos pertenecen a 192.168.10.0/24. El gateway puede quedar vacío para estas pruebas locales.</li>
+              <li>Esperá a que los enlaces estén activos. Abrí la pestaña CLI del switch, respondé <code>no</code> al asistente inicial si aparece y presioná Enter.</li>
+              <li>Seguí la configuración de SW1 de la guía. Después, en Desktop, Command Prompt de PC-A, ejecutá <code>ping 192.168.10.20</code> y <code>arp -a</code>.</li>
+            </ol>
+            <p>La dirección de VLAN 1 permite administrar el switch. El switch puede comunicar ambos PCs de la misma VLAN aun sin esa dirección. Para que la interfaz VLAN figure up/up, debe estar habilitada y tener un puerto de esa VLAN activo y en estado de reenvío.</p>
+          </details>
+          <div class="net-controls"><label for="net-exercise">Ejercicio de consola</label>
+            <select id="net-exercise" data-net-exercise><option value="switch">Configurar SW1</option><option value="arp">Explorar ARP desde PC-A</option></select>
+            <button type="button" class="button button-secondary" data-net-reset>Reiniciar práctica</button>
+          </div>
+          <div class="net-console">
+            <h3>Consola simulada</h3><p id="net-task" data-net-task></p>
+            <pre class="net-output" data-net-output tabindex="0" aria-label="Historial de la consola"></pre>
+            <form class="net-form"><label for="net-command" data-net-prompt>Switch&gt;</label>
+              <input id="net-command" data-net-input type="text" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="net-task">
+              <button type="submit" class="button button-primary">Ejecutar</button>
+            </form>
+            <p class="net-status" role="status" data-net-status></p>
+          </div>
+          <details><summary>Guía de consola Cisco IOS</summary>
+            <p>El prompt indica el modo. <code>&gt;</code> es EXEC usuario, <code>#</code> es EXEC privilegiado, <code>(config)#</code> es configuración global y <code>(config-if)#</code> es configuración de interfaz. En el simulador escribí los comandos completos.</p>
+            <div class="net-table-wrap"><table><thead><tr><th>Comando</th><th>Modo y propósito</th></tr></thead><tbody>
+              <tr><td><code>enable</code></td><td>Desde EXEC usuario, accede al modo privilegiado.</td></tr>
+              <tr><td><code>configure terminal</code></td><td>Desde #, abre la configuración global.</td></tr>
+              <tr><td><code>hostname SW1</code></td><td>En (config)#, asigna el nombre del switch.</td></tr>
+              <tr><td><code>interface vlan 1</code></td><td>En (config)#, selecciona la interfaz virtual de administración.</td></tr>
+              <tr><td><code>ip address 192.168.10.2 255.255.255.0</code></td><td>En (config-if)#, establece IP y máscara.</td></tr>
+              <tr><td><code>no shutdown</code></td><td>En (config-if)#, habilita administrativamente la interfaz.</td></tr>
+              <tr><td><code>exit</code> / <code>end</code></td><td>Exit retrocede un nivel de configuración. End vuelve directamente a #.</td></tr>
+              <tr><td><code>show ip interface brief</code></td><td>En EXEC, resume direcciones y estado de interfaces.</td></tr>
+              <tr><td><code>show running-config</code></td><td>En #, muestra la configuración activa.</td></tr>
+              <tr><td><code>show mac address-table</code></td><td>En EXEC, muestra las MAC aprendidas y sus puertos. El switch aprende a partir de las MAC de origen de las tramas.</td></tr>
+              <tr><td><code>copy running-config startup-config</code></td><td>En #, guarda la configuración para el próximo arranque. Confirmá el nombre de destino con Enter.</td></tr>
+            </tbody></table></div>
+          </details>
+          <details><summary>ARP y diagnóstico paso a paso</summary>
+            <p>ARP resuelve una dirección IPv4 a una dirección MAC dentro del enlace local. PC-A envía una consulta broadcast y PC-B responde con su MAC. Para un destino de otra subred, el equipo resuelve la MAC del siguiente salto, normalmente el gateway.</p>
+            <h4>En Command Prompt de PC-A</h4>
+            <pre>ipconfig
+arp -a
+ping 192.168.10.20
+arp -a</pre>
+            <p><code>ipconfig</code> permite revisar la IP y máscara. <code>ping</code> comprueba respuestas ICMP. <code>arp -a</code> permite observar la caché IPv4-MAC. En el PC de esta práctica, <code>arp -d</code> limpia las entradas dinámicas. La sintaxis de borrado puede variar según la versión del PC simulado de Packet Tracer, consultá <code>arp</code> para ver su ayuda.</p>
+            <h4>En un dispositivo de capa 3 con Cisco IOS</h4>
+            <p><code>show ip arp</code> consulta la tabla ARP. <code>clear arp-cache</code>, desde #, elimina entradas dinámicas para observar su aprendizaje otra vez. La disponibilidad depende del equipo y de su imagen IOS. Estos dos comandos son referencia para Packet Tracer y quedan fuera de la consola simulada de SW1.</p>
+            <h4>Observar los paquetes</h4>
+            <ol><li>Cambiá a Simulation y filtrá ARP e ICMP. Limpiá la caché de PC-A antes de iniciar.</li><li>Ejecutá el ping y usá Capture/Forward para seguir ARP Request, ARP Reply y los mensajes ICMP.</li><li>Repetí el ping antes de que expire la caché. El equipo puede reutilizar la entrada ARP.</li></ol>
+            <p>En Packet Tracer el primer ping puede perder alguna respuesta mientras se resuelve ARP o convergen los enlaces. Revisá IP, máscara, cableado y estado de puertos. Una entrada ARP describe IP y MAC, mientras que la tabla MAC del switch relaciona MAC y puerto.</p>
+          </details>
+          <details><summary>Ejercicio de diagnóstico</summary>
+            <p>Cambiá PC-B a 192.168.20.20/24 y dejá PC-A en 192.168.10.10/24, sin router. Probá un ping hacia la nueva dirección. ¿Qué cambió y cómo lo corregirías?</p>
+            <details><summary>Ver explicación</summary><p>Ahora están en subredes distintas. El switch de capa 2 mantiene la conectividad Ethernet, pero hace falta enrutamiento para comunicar esas redes. Para restaurar esta práctica, devolvé PC-B a 192.168.10.20/24 y repetí ping y arp -a.</p></details>
+          </details>
+          <p class="net-reference">Referencia de comandos y funcionamiento de ARP en <a href="https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-addressing/b-ip-addressing/m_arp-config-arp-0.html" target="_blank" rel="noopener noreferrer">Cisco IOS</a>. La práctica usa VLAN 1 para simplificar el montaje educativo.</p>
+        </div>
+        <noscript>La guía se puede leer directamente. Activá JavaScript para practicar en la consola simulada.</noscript>
       </section>
 
       <section id="herramientas" class="section-anchor section-space" aria-labelledby="tools-title">
@@ -177,5 +249,6 @@
   <script src="./app.js?v=cisco"></script>
   <script src="./dos-preview.js?v=11"></script>
   <script src="./java-lab.js?v=2"></script>
+  <script src="./network-lab.js"></script>
 </body>
 </html>
