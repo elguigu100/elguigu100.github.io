@@ -1,121 +1,259 @@
-(() => {
-  const root = document.querySelector('[data-network-lab]');
-  if (!root) return;
+import { Network } from './network-engine.mjs?v=3';
 
-  const exercises = {
-    switch: {
-      title: 'Configurar la administración del switch',
-      tasks: [
-        ['enable', 'Entrá al modo privilegiado con enable.'],
-        ['configure terminal', 'Abrí la configuración global con configure terminal.'],
-        ['hostname SW1', 'Asigná el nombre SW1 con hostname SW1.'],
-        ['interface vlan 1', 'Entrá a la interfaz virtual de administración con interface vlan 1.'],
-        ['ip address 192.168.10.2 255.255.255.0', 'Asigná 192.168.10.2 con máscara 255.255.255.0.'],
-        ['no shutdown', 'Habilitá la interfaz con no shutdown.'],
-        ['end', 'Volvé al modo privilegiado con end.'],
-        ['show ip interface brief', 'Comprobá dirección y estado con show ip interface brief.'],
-        ['copy running-config startup-config', 'Guardá la configuración con copy running-config startup-config.']
-      ]
-    },
-    arp: {
-      title: 'Observar ARP desde PC-A',
-      tasks: [
-        ['arp -a', 'Consultá la caché inicial con arp -a.'],
-        ['ping 192.168.10.20', 'Generá tráfico hacia PC-B con ping 192.168.10.20.'],
-        ['arp -a', 'Volvé a consultar arp -a y observá la relación IP-MAC.'],
-        ['arp -d', 'Limpiá la caché dinámica con arp -d en este PC simulado.'],
-        ['arp -a', 'Verificá que la caché esté vacía con arp -a.'],
-        ['ping 192.168.10.20', 'Repetí el ping para aprender nuevamente la MAC de PC-B.']
-      ]
-    }
-  };
-  const select = root.querySelector('[data-net-exercise]');
-  const output = root.querySelector('[data-net-output]');
-  const input = root.querySelector('[data-net-input]');
-  const prompt = root.querySelector('[data-net-prompt]');
-  const status = root.querySelector('[data-net-status]');
-  const task = root.querySelector('[data-net-task]');
-  let state;
+const root = document.querySelector('[data-network-lab]');
+if (root) {
+  const get = selector => root.querySelector(selector);
+  const board = get('[data-net-board]');
+  const nodes = get('[data-net-nodes]');
+  const cables = get('[data-net-cables]');
+  const context = cables.getContext('2d');
+  const output = get('[data-net-output]');
+  const input = get('[data-net-input]');
+  const connectButton = get('[data-net-connect]');
+  let network, selected, connecting = false, start = null, animation = null, frame = null;
+  const nodeElements = new Map();
 
-  function write(text) {
-    output.textContent += `${text}\n`;
+  function message(text) { get('[data-net-message]').textContent = text; }
+  function current() { return network.device(selected); }
+  function prompt(device) { return device.type === 'pc' ? device.name + '>' : device.name + device.mode; }
+  function log(device, text) {
+    device.log.push(text);
+    if (device.log.length > 80) device.log.shift();
+    output.textContent = device.log.join('\n');
     output.scrollTop = output.scrollHeight;
   }
 
-  function update() {
-    prompt.textContent = select.value === 'arp' ? 'C:\\>' : `${state.name}${state.mode}`;
-    const exercise = exercises[select.value];
-    task.textContent = state.step < exercise.tasks.length
-      ? exercise.tasks[state.step][1]
-      : 'Ejercicio completado. Podés seguir consultando o reiniciar la práctica.';
-    status.textContent = `${exercise.title} · ${state.step} de ${exercise.tasks.length} objetivos completados.`;
+  function draw(now = performance.now()) {
+    cancelAnimationFrame(frame);
+    const box = board.getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    cables.width = Math.round(box.width * ratio);
+    cables.height = Math.round(box.height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.lineWidth = 2;
+    const colors = getComputedStyle(root);
+    context.strokeStyle = colors.getPropertyValue('--green').trim();
+    for (const link of network.links) {
+      const a = network.device(link.a), b = network.device(link.b);
+      context.beginPath();
+      context.moveTo(a.x * box.width, a.y * box.height);
+      context.lineTo(b.x * box.width, b.y * box.height);
+      context.stroke();
+    }
+    if (animation) {
+      const elapsed = (now - animation.time) / 650;
+      const phase = Math.floor(elapsed), segment = phase % Math.max(1, animation.path.length - 1);
+      const returning = phase >= animation.path.length - 1;
+      const path = returning ? [...animation.path].reverse() : animation.path;
+      const a = network.device(path[segment]), b = network.device(path[segment + 1]);
+      if (a && b && elapsed < (path.length - 1) * 2) {
+        const progress = elapsed % 1;
+        context.fillStyle = animation.arp && !returning ? '#f6c76d' : '#77badd';
+        context.beginPath();
+        context.arc((a.x + (b.x - a.x) * progress) * box.width, (a.y + (b.y - a.y) * progress) * box.height, 5, 0, Math.PI * 2);
+        context.fill();
+        frame = requestAnimationFrame(draw);
+      } else animation = null;
+    }
+  }
+
+  function stopAnimation() {
+    cancelAnimationFrame(frame);
+    animation = null;
+  }
+
+  function renderInspector() {
+    const device = current();
+    get('[data-net-selected]').textContent = device ? device.name : 'Seleccioná un equipo';
+    get('[data-net-device-info]').textContent = device ? (device.type === 'pc' ? 'PC · ' : 'Switch · ') + device.mac : '';
+    get('[data-net-config]').hidden = !device;
+    get('[data-net-remove]').hidden = !device;
+    get('#net-ip').value = device?.ip || '';
+    get('#net-mask').value = device?.mask || '';
+    get('[data-net-prompt]').textContent = device ? prompt(device) : 'Equipo';
+    input.disabled = !device;
+    output.textContent = device ? device.log.join('\n') : '';
+    for (const [id, element] of nodeElements) element.setAttribute('aria-pressed', String(id === selected));
+  }
+
+  function select(id) {
+    selected = id;
+    renderInspector();
+    if (!connecting) return;
+    if (start === null) {
+      start = id;
+      message('Elegí el otro equipo para conectar el cable.');
+      return;
+    }
+    try {
+      const link = network.connect(start, id);
+      stopAnimation();
+      message(network.device(link.a).name + ' ' + link.ap + ' conectado a ' + network.device(link.b).name + ' ' + link.bp + '.');
+      renderLinks();
+    } catch (error) { message(error.message); }
+    start = null;
+  }
+
+  function move(device, x, y) {
+    device.x = Math.max(.12, Math.min(.88, x));
+    device.y = Math.max(.17, Math.min(.83, y));
+    const element = nodeElements.get(device.id);
+    element.style.left = device.x * 100 + '%';
+    element.style.top = device.y * 100 + '%';
+    draw();
+  }
+
+  function addNode(device) {
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.className = 'net-node';
+    element.dataset.device = String(device.id);
+    element.setAttribute('aria-label', device.name + ', ' + (device.type === 'pc' ? 'PC' : 'switch'));
+    element.setAttribute('aria-pressed', 'false');
+    const icon = document.createElement('span');
+    icon.className = 'net-icon ' + device.type;
+    icon.setAttribute('aria-hidden', 'true');
+    const name = document.createElement('span');
+    name.textContent = device.name;
+    const address = document.createElement('small');
+    address.textContent = device.ip || 'Sin IP';
+    element.append(icon, name, address);
+    nodes.append(element);
+    nodeElements.set(device.id, element);
+    let drag = null, dragged = false;
+    element.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || connecting) return;
+      const box = board.getBoundingClientRect();
+      drag = { px: event.clientX, py: event.clientY, x: device.x, y: device.y, width: box.width, height: box.height };
+      dragged = false;
+      element.setPointerCapture(event.pointerId);
+    });
+    element.addEventListener('pointermove', event => {
+      if (!drag) return;
+      const dx = event.clientX - drag.px, dy = event.clientY - drag.py;
+      if (Math.abs(dx) + Math.abs(dy) > 5) dragged = true;
+      if (dragged) move(device, drag.x + dx / drag.width, drag.y + dy / drag.height);
+    });
+    element.addEventListener('pointerup', () => { drag = null; });
+    element.addEventListener('pointercancel', () => { drag = null; dragged = false; });
+    element.addEventListener('click', () => { if (!dragged) select(device.id); dragged = false; });
+    element.addEventListener('keydown', event => {
+      const directions = { ArrowLeft: [-.03, 0], ArrowRight: [.03, 0], ArrowUp: [0, -.04], ArrowDown: [0, .04] };
+      const direction = directions[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      move(device, device.x + direction[0], device.y + direction[1]);
+    });
+    move(device, device.x, device.y);
+  }
+
+  function refreshLabels() {
+    for (const device of network.devices) {
+      const element = nodeElements.get(device.id);
+      element.children[1].textContent = device.name;
+      element.children[2].textContent = device.ip || 'Sin IP';
+      element.setAttribute('aria-label', device.name + ', ' + (device.type === 'pc' ? 'PC' : 'switch'));
+    }
+  }
+
+  function renderLinks() {
+    const list = get('[data-net-links]');
+    list.replaceChildren();
+    if (!network.links.length) {
+      const item = document.createElement('li');
+      item.textContent = 'Todavía no hay cables.';
+      list.append(item);
+    }
+    for (const link of network.links) {
+      const item = document.createElement('li');
+      const label = network.device(link.a).name + ' ' + link.ap + ' — ' + network.device(link.b).name + ' ' + link.bp;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Quitar cable';
+      button.setAttribute('aria-label', 'Quitar cable ' + label);
+      button.addEventListener('click', () => {
+        network.disconnect(link.id);
+        stopAnimation();
+        renderLinks();
+        message('Cable quitado. Probá de nuevo el ping.');
+      });
+      item.append(document.createTextNode(label + ' '), button);
+      list.append(item);
+    }
+    draw();
   }
 
   function reset() {
-    state = { step: 0, mode: '>', name: 'Switch', ip: false, up: false, arp: false, saved: false, saving: false };
-    output.textContent = '';
-    input.value = '';
-    write(select.value === 'arp'
-      ? 'PC-A simulado · 192.168.10.10/24 · PC-B conectado a la misma LAN.'
-      : 'Switch 2960 simulado · PC-A y PC-B conectados a puertos activos de VLAN 1.');
-    update();
+    stopAnimation();
+    network = new Network();
+    selected = null; connecting = false; start = null;
+    connectButton.setAttribute('aria-pressed', 'false');
+    nodes.replaceChildren();
+    nodeElements.clear();
+    for (const [type, x, y] of [['pc', .2, .45], ['switch', .5, .45], ['pc', .8, .45]]) addNode(network.add(type, x, y));
+    renderInspector();
+    renderLinks();
+    message('Conectá las dos PCs al switch y asignales direcciones de la misma subred.');
   }
 
-  function pc(command) {
-    if (command === 'arp -a') return state.arp
-      ? 'Internet Address     Physical Address      Type\n192.168.10.20        00d0.ba22.0020         dynamic'
-      : 'Caché ARP vacía.';
-    if (command === 'arp -d') { state.arp = false; return 'Entradas dinámicas eliminadas.'; }
-    if (command === 'ipconfig') return 'IPv4: 192.168.10.10\nMáscara: 255.255.255.0\nGateway: sin configurar (prueba dentro de la misma subred).';
-    if (command === 'ping 192.168.10.20') {
-      const learned = state.arp;
-      state.arp = true;
-      return `${learned ? 'Entrada ARP reutilizada.' : 'ARP Request broadcast: ¿quién tiene 192.168.10.20?\nARP Reply de PC-B: 00d0.ba22.0020. Entrada guardada.'}\nRespuesta desde 192.168.10.20: bytes=32 TTL=128\nEn esta simulación el ping siempre responde si se usa la IP de PC-B.`;
-    }
-    return null;
-  }
-
-  function ios(command, original) {
-    if (state.saving) {
-      if (command !== '' && command !== 'startup-config') return null;
-      state.saving = false;
-      state.saved = true;
-      return 'Building configuration...\n[OK]';
-    }
-    if (command === 'enable' && state.mode === '>') { state.mode = '#'; return 'Modo EXEC privilegiado.'; }
-    if (command === 'disable' && state.mode === '#') { state.mode = '>'; return 'Modo EXEC usuario.'; }
-    if (command === 'configure terminal' && state.mode === '#') { state.mode = '(config)#'; return 'Configuración global.'; }
-    if (command === 'hostname sw1' && state.mode === '(config)#') { state.name = original.split(/\s+/)[1]; return 'Nombre del dispositivo actualizado.'; }
-    if (command === 'interface vlan 1' && state.mode === '(config)#') { state.mode = '(config-if)#'; return 'Interfaz virtual VLAN 1 seleccionada.'; }
-    if (command === 'ip address 192.168.10.2 255.255.255.0' && state.mode === '(config-if)#') { state.ip = true; return 'Dirección de administración asignada.'; }
-    if (command === 'no shutdown' && state.mode === '(config-if)#') { state.up = true; return 'Vlan1 habilitada. Hay puertos activos de VLAN 1 en esta topología.'; }
-    if (command === 'shutdown' && state.mode === '(config-if)#') { state.up = false; return 'Vlan1 deshabilitada administrativamente.'; }
-    if (command === 'end' && state.mode.startsWith('(config')) { state.mode = '#'; return 'Modo EXEC privilegiado.'; }
-    if (command === 'exit' && state.mode.startsWith('(config')) { state.mode = state.mode === '(config-if)#' ? '(config)#' : '#'; return 'Se salió del modo actual.'; }
-    if (command === 'show ip interface brief' && ['>', '#'].includes(state.mode)) return `Interface  IP-Address       Status                    Protocol\nVlan1      ${state.ip ? '192.168.10.2' : 'unassigned'}       ${state.up ? 'up                        up' : 'administratively down     down'}`;
-    if (command === 'show running-config' && state.mode === '#') return `hostname ${state.name}\ninterface Vlan1\n ${state.ip ? 'ip address 192.168.10.2 255.255.255.0' : 'no ip address'}\n ${state.up ? 'no shutdown' : 'shutdown'}`;
-    if (command === 'show mac address-table' && ['>', '#'].includes(state.mode)) return 'Vlan  Mac Address       Type     Ports\n1     00d0.ba11.0010     DYNAMIC  Fa0/1\n1     00d0.ba22.0020     DYNAMIC  Fa0/2\nEntradas de ejemplo tras tráfico de ambos PCs.';
-    if (command === 'copy running-config startup-config' && state.mode === '#') { state.saving = true; return 'Destination filename [startup-config]?\nPresioná Enter para confirmar.'; }
-    return null;
-  }
-
-  root.querySelector('form').addEventListener('submit', event => {
+  connectButton.addEventListener('click', () => {
+    connecting = !connecting; start = null;
+    connectButton.setAttribute('aria-pressed', String(connecting));
+    message(connecting ? 'Elegí el primer equipo y después el segundo. Se usará el primer puerto libre.' : 'Seleccioná un equipo para configurar su IP o abrir su consola.');
+  });
+  root.querySelectorAll('[data-net-add]').forEach(button => button.addEventListener('click', () => {
+    if (network.devices.length >= 8) { message('El tablero admite hasta ocho equipos. Quitá uno para agregar otro.'); return; }
+    const device = network.add(button.dataset.netAdd, .2 + Math.random() * .6, .2 + Math.random() * .6);
+    addNode(device);
+    selected = device.id;
+    renderInspector();
+    message(device.name + ' agregado. Podés moverlo y conectarlo.');
+  }));
+  get('[data-net-remove]').addEventListener('click', () => {
+    if (!current()) return;
+    network.remove(selected);
+    nodeElements.get(selected).remove();
+    nodeElements.delete(selected);
+    selected = null; start = null;
+    stopAnimation();
+    renderInspector(); renderLinks();
+    message('Equipo y cables asociados eliminados.');
+  });
+  get('[data-net-config]').addEventListener('submit', event => {
     event.preventDefault();
-    const original = input.value.trim().replace(/\s+/g, ' ');
-    const command = original.toLowerCase();
-    if (!command && !state.saving) return;
-    write(`${prompt.textContent} ${original}`);
-    const confirming = state.saving;
-    const reply = select.value === 'arp' ? pc(command) : ios(command, original);
-    write(reply === null ? 'Comando o modo fuera de esta práctica. Revisá la consigna y la guía de comandos.' : reply);
-    const exercise = exercises[select.value];
-    const expected = exercise.tasks[state.step]?.[0].toLowerCase();
-    if (reply !== null && ((command === expected && !state.saving) || (confirming && state.saved && expected === 'copy running-config startup-config'))) state.step += 1;
+    const device = current();
+    if (!device) return;
+    try {
+      network.configure(device, get('#net-ip').value.trim(), get('#net-mask').value.trim());
+      stopAnimation(); refreshLabels();
+      message('IP aplicada a ' + device.name + '. ' + (device.type === 'switch' && !device.up ? 'Habilitá VLAN 1 con no shutdown desde la consola.' : 'Podés comprobar la conectividad.'));
+    } catch (error) { message(error.message); }
+  });
+  get('[data-net-command]').addEventListener('submit', event => {
+    event.preventDefault();
+    const device = current(), line = input.value.trim();
+    if (!device || (!line && !device.saving)) return;
+    if (line.toLowerCase() === 'clear') { device.log = []; output.textContent = ''; input.value = ''; return; }
+    log(device, prompt(device) + ' ' + line);
+    try {
+      const result = network.command(device, line);
+      log(device, result.text);
+      if (result.path?.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        stopAnimation();
+        animation = { path: result.path, arp: result.arp, time: performance.now() };
+        frame = requestAnimationFrame(draw);
+      }
+      message(result.path ? 'Prueba completada. Consultá las tablas ARP y MAC.' : 'Comando procesado en ' + device.name + '.');
+    } catch (error) { log(device, error.message); message(error.message); }
     input.value = '';
-    update();
+    refreshLabels();
+    get('[data-net-prompt]').textContent = prompt(device);
+    renderLinks();
     input.focus();
   });
-  select.addEventListener('change', reset);
-  root.querySelector('[data-net-reset]').addEventListener('click', reset);
+  get('[data-net-clear]').addEventListener('click', () => { if (current()) current().log = []; output.textContent = ''; });
+  get('[data-net-reset]').addEventListener('click', reset);
+  new ResizeObserver(() => draw()).observe(board);
+  new MutationObserver(() => draw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   reset();
-})();
+}
