@@ -70,6 +70,17 @@ if (root) {
   function loadSettings() {
     const device = current();
     if (!device) return;
+    const interfaces = get('[data-net-interface]');
+    interfaces.replaceChildren();
+    if (device?.type === 'router') {
+      for (const item of device.interfaces) {
+        const option = document.createElement('option');
+        option.value = item.port;
+        option.textContent = item.port + ' · ' + (item.ip || 'Sin IP');
+        interfaces.append(option);
+      }
+      interfaces.value = device.interface;
+    }
     const settings = network.settings(device);
     get('#net-ip').value = settings.ip;
     get('#net-mask').value = settings.mask;
@@ -87,17 +98,6 @@ if (root) {
     get('[data-net-interface-field]').hidden = device?.type !== 'router';
     get('[data-net-gateway-field]').hidden = device?.type === 'router';
     get('[data-net-up-field]').hidden = !device || device.type === 'pc';
-    const interfaces = get('[data-net-interface]');
-    interfaces.replaceChildren();
-    if (device?.type === 'router') {
-      for (const item of device.interfaces) {
-        const option = document.createElement('option');
-        option.value = item.port;
-        option.textContent = item.port + ' · ' + (item.ip || 'Sin IP');
-        interfaces.append(option);
-      }
-      interfaces.value = device.interface;
-    }
     loadSettings();
     get('[data-net-prompt]').textContent = device ? prompt(device) : 'Equipo';
     input.disabled = !device;
@@ -284,7 +284,6 @@ if (root) {
     input.value = '';
     refreshLabels();
     loadSettings();
-    if (device.type === 'router') get('[data-net-interface]').value = device.interface;
     get('[data-net-prompt]').textContent = prompt(device);
     renderLinks();
     input.focus();
