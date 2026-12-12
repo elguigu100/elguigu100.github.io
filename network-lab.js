@@ -27,8 +27,13 @@ if (root) {
     cancelAnimationFrame(frame);
     const box = board.getBoundingClientRect();
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    cables.width = Math.round(box.width * ratio);
-    cables.height = Math.round(box.height * ratio);
+    const width = Math.round(box.width * ratio);
+    const height = Math.round(box.height * ratio);
+    // Resizing clears the canvas and resets its context; only do it when needed.
+    if (cables.width !== width) cables.width = width;
+    if (cables.height !== height) cables.height = height;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, cables.width, cables.height);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.lineWidth = 2;
     const colors = getComputedStyle(root);
