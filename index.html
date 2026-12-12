@@ -9,7 +9,7 @@
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=cisco">
   <link rel="stylesheet" href="./java-lab.css">
-  <link rel="stylesheet" href="./network-lab.css?v=3">
+  <link rel="stylesheet" href="./network-lab.css?v=4">
   <link rel="stylesheet" href="./dos-preview.css?v=5">
 </head>
 <body>
@@ -101,6 +101,7 @@
           <div class="net-toolbar" aria-label="Herramientas del laboratorio">
             <button type="button" data-net-add="pc">Agregar PC</button>
             <button type="button" data-net-add="switch">Agregar switch</button>
+            <button type="button" data-net-add="router">Agregar router</button>
             <button type="button" data-net-connect aria-pressed="false">Conectar equipos</button>
             <button type="button" data-net-reset>Reiniciar</button>
           </div>
@@ -111,9 +112,12 @@
               <h3 data-net-selected>Seleccioná un equipo</h3>
               <p data-net-device-info></p>
               <form data-net-config>
+                <div data-net-interface-field hidden><label for="net-interface">Interfaz del router</label><select id="net-interface" data-net-interface></select></div>
                 <label for="net-ip">Dirección IPv4</label><input id="net-ip" name="ip" placeholder="Ej. 192.168.10.10" autocomplete="off" inputmode="decimal" required>
                 <label for="net-mask">Máscara</label><input id="net-mask" name="mask" placeholder="Ej. 255.255.255.0" autocomplete="off" inputmode="decimal" required>
-                <button type="submit">Aplicar IP</button>
+                <div data-net-gateway-field><label for="net-gateway">Gateway predeterminado</label><input id="net-gateway" placeholder="Opcional para la misma subred" autocomplete="off" inputmode="decimal"></div>
+                <label data-net-up-field hidden><input type="checkbox" data-net-up> Interfaz habilitada</label>
+                <button type="submit">Aplicar configuración</button>
               </form>
               <button type="button" data-net-remove>Quitar equipo</button>
             </aside>
@@ -126,6 +130,11 @@
           <details><summary>Cables y puertos</summary><ul data-net-links></ul></details>
           <details><summary>Desafío y guía de comandos</summary>
             <p>Conectá dos PCs al switch. Elegí direcciones de host diferentes dentro de una misma subred y usá la misma máscara. Por ejemplo, 192.168.10.10 y 192.168.10.20 con 255.255.255.0. Seleccioná la primera PC y ejecutá <code>ping</code> seguido de la IP de la segunda. Consultá <code>arp -a</code>, quitá un cable y repetí la prueba.</p>
+            <h3>Conectar dos subredes</h3>
+            <p>Agregá un router y otro switch. Conectá PC1 al primer switch y este a G0/0 del router. Conectá G0/1 al segundo switch y la otra PC a ese switch. Los mensajes de conexión indican el puerto asignado. Podés quitar los cables iniciales para reorganizar el tablero.</p>
+            <p>Configurá G0/0 del router como 192.168.10.1/24 y G0/1 como 192.168.20.1/24. Seleccioná cada interfaz en el panel y marcá Interfaz habilitada. Asigná a las PCs 192.168.10.10 y 192.168.20.20, máscara 255.255.255.0 y como gateway la IP del router en su propia subred. Son valores de ejemplo que podés cambiar.</p>
+            <p>Probá el ping entre las PCs. Quitá el gateway o deshabilitá una interfaz y observá el error. El ping requiere un camino de ida y otro de vuelta. Consultá <code>show ip route</code> en el router para ver las redes directamente conectadas activas.</p>
+            <p>También podés configurar desde IOS con <code>enable</code>, <code>configure terminal</code>, <code>interface g0/0</code>, <code>ip address</code> seguido de IP y máscara, y <code>no shutdown</code>. Repetí para <code>interface g0/1</code> y volvé con <code>end</code>. Cada interfaz conserva su configuración.</p>
             <p>En la PC, <code>ipconfig</code> muestra la configuración, <code>arp -a</code> consulta la caché y <code>arp -d</code> la limpia. El switch aprende MAC y puertos al circular tráfico. Consultalos con <code>show mac address-table</code>.</p>
             <p>Para configurar la administración del switch desde su consola, usá esta secuencia. Elegí una IP libre de tu red en el comando <code>ip address</code>.</p>
             <pre>enable
@@ -139,10 +148,10 @@ show ip interface brief
 copy running-config startup-config</pre>
             <p><code>enable</code> accede a #. <code>configure terminal</code> abre (config)#. <code>interface vlan 1</code> selecciona la interfaz de administración y <code>no shutdown</code> la habilita. <code>end</code> vuelve a #. Confirmá el guardado con Enter. La interfaz de administración necesita un cable activo para estar up/up. El switch reenvía tramas entre las PCs aun sin una IP de administración.</p>
             <p><code>show running-config</code> muestra los valores actuales. <code>show startup-config</code> permite compararlos con la copia guardada. <code>show ip arp</code> consulta ARP del propio switch y <code>clear arp-cache</code> lo limpia desde #. Escribí <code>help</code> para ver todos los comandos disponibles.</p>
-            <p>ARP consulta por broadcast quién tiene una IPv4 local y aprende la MAC de la respuesta. La animación marca el recorrido entre los equipos. Una entrada ARP relaciona IP y MAC. La tabla MAC del switch relaciona MAC y puerto.</p>
+            <p>ARP consulta por broadcast quién tiene una IPv4 local y aprende la MAC de la respuesta. Para un destino remoto, la PC aprende la MAC del gateway. Cada interfaz del router pertenece a un enlace diferente. La animación marca el recorrido entre los equipos. Una entrada ARP relaciona IP y MAC. La tabla MAC del switch relaciona MAC y puerto.</p>
             <p>Podés arrastrar con mouse o táctil. Con foco en un equipo, las flechas lo mueven y Enter lo selecciona. Los cables usan el primer puerto libre y se pueden quitar desde Cables y puertos.</p>
           </details>
-          <p class="net-scope">Alcance de la práctica · LAN con una VLAN, puertos Ethernet activos y entrega inmediata. Las subredes distintas requieren un router. Los estados y tablas se reinician al cambiar cableado o configuración. Los datos del ejercicio permanecen durante esta visita. <a href="https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-addressing/b-ip-addressing/m_arp-config-arp-0.html" target="_blank" rel="noopener noreferrer">Referencia de ARP en Cisco IOS</a>.</p>
+          <p class="net-scope">Alcance de la práctica · Switches con una VLAN, routers con dos interfaces y rutas directamente conectadas. Entrega inmediata y topologías sin bucles. El alcance actual contempla redes conectadas al mismo router; las rutas estáticas, protocolos dinámicos y NAT quedan para otra práctica. Los estados y tablas se reinician al cambiar cableado o configuración. Los datos del ejercicio permanecen durante esta visita. <a href="https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-addressing/b-ip-addressing/m_arp-config-arp-0.html" target="_blank" rel="noopener noreferrer">Referencia de ARP en Cisco IOS</a>.</p>
         </div>
         <noscript>Activá JavaScript para armar la red y usar la consola del laboratorio.</noscript>
       </section>
@@ -232,6 +241,6 @@ copy running-config startup-config</pre>
   <script src="./app.js?v=cisco"></script>
   <script src="./dos-preview.js?v=11"></script>
   <script src="./java-lab.js?v=2"></script>
-  <script type="module" src="./network-lab.js?v=3"></script>
+  <script type="module" src="./network-lab.js?v=4"></script>
 </body>
 </html>

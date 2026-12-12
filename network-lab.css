@@ -33,3 +33,7 @@
 .network-lab .net-scope{margin-top:12px;color:var(--muted);font-size:.8rem}
 .network-lab a{text-decoration:underline}
 @media(max-width:650px){.network-lab{padding:12px}.network-lab .net-workspace{grid-template-columns:1fr}.network-lab .net-board{height:245px}.network-lab .net-form{flex-wrap:wrap}.network-lab .net-form button{margin-left:auto}}
+.network-lab select{width:100%;min-width:0;color:var(--text);background:var(--bg);border:1px solid var(--border);padding:7px;border-radius:4px;font-size:.85rem}
+.network-lab input[type=checkbox]{width:auto;margin-right:5px}
+.network-lab .net-icon.router{border-radius:50%;height:23px;background:#234637}
+.network-lab .net-icon.router::after{content:'↔';display:block;color:#a5e8d0;font-size:22px;line-height:17px}

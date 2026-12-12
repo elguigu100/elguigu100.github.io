@@ -1,4 +1,4 @@
-import { Network } from './network-engine.mjs?v=3';
+import { Network } from './network-engine.mjs?v=4';
 
 const root = document.querySelector('[data-network-lab]');
 if (root) {
@@ -62,14 +62,38 @@ if (root) {
     animation = null;
   }
 
+  function loadSettings() {
+    const device = current();
+    if (!device) return;
+    const settings = network.settings(device);
+    get('#net-ip').value = settings.ip;
+    get('#net-mask').value = settings.mask;
+    get('#net-gateway').value = device.gateway;
+    get('[data-net-up]').checked = settings.up;
+    get('[data-net-device-info]').textContent = (device.type === 'router' ? 'Router · ' + device.interface + ' · ' : device.type === 'pc' ? 'PC · ' : 'Switch · ') + settings.mac;
+  }
+
   function renderInspector() {
     const device = current();
     get('[data-net-selected]').textContent = device ? device.name : 'Seleccioná un equipo';
     get('[data-net-device-info]').textContent = device ? (device.type === 'pc' ? 'PC · ' : 'Switch · ') + device.mac : '';
     get('[data-net-config]').hidden = !device;
     get('[data-net-remove]').hidden = !device;
-    get('#net-ip').value = device?.ip || '';
-    get('#net-mask').value = device?.mask || '';
+    get('[data-net-interface-field]').hidden = device?.type !== 'router';
+    get('[data-net-gateway-field]').hidden = device?.type === 'router';
+    get('[data-net-up-field]').hidden = !device || device.type === 'pc';
+    const interfaces = get('[data-net-interface]');
+    interfaces.replaceChildren();
+    if (device?.type === 'router') {
+      for (const item of device.interfaces) {
+        const option = document.createElement('option');
+        option.value = item.port;
+        option.textContent = item.port + ' · ' + (item.ip || 'Sin IP');
+        interfaces.append(option);
+      }
+      interfaces.value = device.interface;
+    }
+    loadSettings();
     get('[data-net-prompt]').textContent = device ? prompt(device) : 'Equipo';
     input.disabled = !device;
     output.textContent = device ? device.log.join('\n') : '';
@@ -108,7 +132,7 @@ if (root) {
     element.type = 'button';
     element.className = 'net-node';
     element.dataset.device = String(device.id);
-    element.setAttribute('aria-label', device.name + ', ' + (device.type === 'pc' ? 'PC' : 'switch'));
+    element.setAttribute('aria-label', device.name + ', ' + (device.type === 'pc' ? 'PC' : device.type === 'router' ? 'router' : 'switch'));
     element.setAttribute('aria-pressed', 'false');
     const icon = document.createElement('span');
     icon.className = 'net-icon ' + device.type;
@@ -151,8 +175,8 @@ if (root) {
     for (const device of network.devices) {
       const element = nodeElements.get(device.id);
       element.children[1].textContent = device.name;
-      element.children[2].textContent = device.ip || 'Sin IP';
-      element.setAttribute('aria-label', device.name + ', ' + (device.type === 'pc' ? 'PC' : 'switch'));
+      element.children[2].textContent = device.type === 'router' ? device.interfaces.filter(item => item.ip).length + '/2 IP' : device.ip || 'Sin IP';
+      element.setAttribute('aria-label', device.name + ', ' + (device.type === 'pc' ? 'PC' : device.type === 'router' ? 'router' : 'switch'));
     }
   }
 
@@ -219,13 +243,20 @@ if (root) {
     renderInspector(); renderLinks();
     message('Equipo y cables asociados eliminados.');
   });
+  get('[data-net-interface]').addEventListener('change', () => {
+    const device = current();
+    if (device?.type !== 'router') return;
+    device.interface = get('[data-net-interface]').value;
+    loadSettings();
+  });
   get('[data-net-config]').addEventListener('submit', event => {
     event.preventDefault();
     const device = current();
     if (!device) return;
     try {
-      network.configure(device, get('#net-ip').value.trim(), get('#net-mask').value.trim());
-      stopAnimation(); refreshLabels();
+      network.configure(device, get('#net-ip').value.trim(), get('#net-mask').value.trim(), device.type === 'router' ? '' : get('#net-gateway').value.trim());
+      if (device.type !== 'pc') { network.settings(device).up = get('[data-net-up]').checked; network.clearTables(); }
+      stopAnimation(); refreshLabels(); renderInspector();
       message('IP aplicada a ' + device.name + '. ' + (device.type === 'switch' && !device.up ? 'Habilitá VLAN 1 con no shutdown desde la consola.' : 'Podés comprobar la conectividad.'));
     } catch (error) { message(error.message); }
   });
@@ -247,6 +278,8 @@ if (root) {
     } catch (error) { log(device, error.message); message(error.message); }
     input.value = '';
     refreshLabels();
+    loadSettings();
+    if (device.type === 'router') get('[data-net-interface]').value = device.interface;
     get('[data-net-prompt]').textContent = prompt(device);
     renderLinks();
     input.focus();
