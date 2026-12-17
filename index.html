@@ -9,6 +9,7 @@
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=cisco">
   <link rel="stylesheet" href="./java-lab.css">
+  <link rel="stylesheet" href="./network-lab.css?v=5">
   <link rel="stylesheet" href="./dos-preview.css?v=5">
 </head>
 <body>
@@ -34,6 +35,7 @@
         <a href="#proyectos"><svg><use href="#i-grid"/></svg>Proyectos</a>
         <a href="#formacion"><svg><use href="#i-book"/></svg>Formación</a>
         <a href="#laboratorio"><svg><use href="#i-book"/></svg>Laboratorio Java</a>
+        <a href="#laboratorio-redes">Laboratorio de redes</a>
         <a href="#herramientas"><svg><use href="#i-code"/></svg>Herramientas</a>
         <a href="#credenciales"><svg><use href="#i-award"/></svg>Credenciales</a>
         <a href="#contacto"><svg><use href="#i-mail"/></svg>Contacto</a>
@@ -90,6 +92,56 @@
           </div>
         </div>
         <noscript>Activá JavaScript para usar el laboratorio.</noscript>
+      </section>
+
+      <section id="laboratorio-redes" class="section-anchor section-space" aria-labelledby="network-title">
+        <div class="section-heading"><div><p class="eyebrow">~/laboratorio-redes</p><h2 id="network-title">Practicá redes<span>.</span></h2></div></div>
+        <div class="network-lab" data-network-lab>
+          <p class="net-intro">Armá una LAN, configurá los equipos y comprobá la conexión. Simulación educativa de Ethernet, IPv4 y ARP dentro del navegador.</p>
+          <section class="lesson" aria-label="Guía de prácticas">
+  <div class="lesson-head"><div><p class="eyebrow">PRÁCTICAS INTERACTIVAS</p><h3>Aprendé redes, paso a paso.</h3><p>Elegí una práctica y completá cinco pasos en el simulador.</p></div><button type="button" id="free-mode">Modo libre</button></div>
+  <div id="lesson-levels" class="lesson-levels" aria-label="Niveles"></div>
+  <div id="lesson-guide" class="lesson-guide">
+    <div class="lesson-progress"><span id="lesson-count"></span><span id="lesson-difficulty"></span></div>
+    <div class="lesson-track" id="lesson-track" aria-label="Progreso"></div>
+    <div id="lesson-steps" class="lesson-steps" aria-label="Pasos de la práctica"></div>
+    <article class="lesson-task" aria-live="polite"><h3 id="task-title"></h3><p id="task-text"></p><div id="task-code-wrap" hidden><div class="code-caption" id="task-device"></div><pre id="task-code"></pre></div><div class="task-result"><strong>Qué deberías observar</strong><p id="task-result"></p></div></article>
+    <div class="lesson-actions"><button id="previous-step" type="button">← Anterior</button><button id="next-step" type="button">Paso completado →</button></div>
+  </div>
+</section>
+          <div class="net-toolbar" aria-label="Herramientas del laboratorio">
+            <button type="button" data-net-add="pc">Agregar PC</button>
+            <button type="button" data-net-add="switch">Agregar switch</button>
+            <button type="button" data-net-add="router">Agregar router</button>
+            <button type="button" data-net-connect aria-pressed="false">Conectar equipos</button>
+            <button type="button" data-net-reset>Reiniciar</button>
+          </div>
+          <p class="net-message" data-net-message role="status">Mové los equipos o seleccioná Conectar equipos y elegí los dos extremos.</p>
+          <div class="net-workspace">
+            <div class="net-board" data-net-board aria-label="Área de trabajo de red"><canvas data-net-cables aria-hidden="true"></canvas><div data-net-nodes></div></div>
+            <aside class="net-inspector" aria-label="Configuración del equipo">
+              <h3 data-net-selected>Seleccioná un equipo</h3>
+              <p data-net-device-info></p>
+              <form data-net-config>
+                <div data-net-interface-field hidden><label for="net-interface">Interfaz del router</label><select id="net-interface" data-net-interface></select></div>
+                <label for="net-ip">Dirección IPv4</label><input id="net-ip" name="ip" placeholder="Ej. 192.168.10.10" autocomplete="off" inputmode="decimal" required>
+                <label for="net-mask">Máscara</label><input id="net-mask" name="mask" placeholder="Ej. 255.255.255.0" autocomplete="off" inputmode="decimal" required>
+                <div data-net-gateway-field><label for="net-gateway">Gateway predeterminado</label><input id="net-gateway" placeholder="Opcional para la misma subred" autocomplete="off" inputmode="decimal"></div>
+                <label data-net-up-field hidden><input type="checkbox" data-net-up> Interfaz habilitada</label>
+                <button type="submit">Aplicar configuración</button>
+              </form>
+              <button type="button" data-net-remove>Quitar equipo</button>
+            </aside>
+          </div>
+          <div class="net-console">
+            <div class="net-console-header"><h3>Consola del equipo seleccionado</h3><button type="button" data-net-clear>Limpiar</button></div>
+            <pre class="net-output" data-net-output tabindex="0" aria-label="Historial de consola"></pre>
+            <form class="net-form" data-net-command><label for="net-command" data-net-prompt>Equipo</label><input id="net-command" data-net-input aria-label="Comando de red" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160"><button type="submit">Ejecutar</button></form>
+          </div>
+          <details><summary>Cables y puertos</summary><ul data-net-links></ul></details>
+          <p class="net-scope">Simulación educativa de Ethernet, IPv4, ARP y comandos de Cisco IOS. Los equipos, direcciones y comandos pertenecen a una red virtual dentro del navegador. Incluye rutas directamente conectadas, una VLAN y topologías sin bucles. <a href="https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-addressing/b-ip-addressing/m_arp-config-arp-0.html" target="_blank" rel="noopener noreferrer">Referencia de ARP en Cisco IOS</a>.</p>
+        </div>
+        <noscript>Activá JavaScript para armar la red y usar la consola del laboratorio.</noscript>
       </section>
 
       <section id="herramientas" class="section-anchor section-space" aria-labelledby="tools-title">
@@ -177,5 +229,6 @@
   <script src="./app.js?v=cisco"></script>
   <script src="./dos-preview.js?v=11"></script>
   <script src="./java-lab.js?v=2"></script>
+  <script type="module" src="./network-lab.js?v=7"></script>
 </body>
 </html>
