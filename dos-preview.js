@@ -39,6 +39,7 @@
     const frame = document.createElement('iframe');
     frame.title = game.title + ' en js-dos';
     frame.src = './juegos/' + name + '/index.html';
+    frame.setAttribute('sandbox', 'allow-scripts allow-pointer-lock');
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'no-referrer';
     player.setAttribute('aria-label', game.title);
