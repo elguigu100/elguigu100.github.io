@@ -8,7 +8,7 @@
   <title>Guillermo Biemmi · Desarrollo & cloud</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=cisco">
-  <link rel="stylesheet" href="./java-lab.css">
+  <link rel="stylesheet" href="./java-lab.css?v=3">
   <link rel="stylesheet" href="./network-lab.css?v=5">
   <link rel="stylesheet" href="./dos-preview.css?v=5">
 </head>
@@ -65,32 +65,7 @@
         <div class="section-heading">
           <div><p class="eyebrow">~/laboratorio</p><h2 id="java-lab-title">Practicá Java<span>.</span></h2></div>
         </div>
-        <div class="java-lab">
-          <div class="terminal-title"><span class="terminal-dot" aria-hidden="true"></span>Laboratorio de Java<span class="file-extension">Main.java</span></div>
-          <div class="java-lab-controls">
-            <div>
-              <label for="java-exercise">Elegí un tema y un ejercicio</label>
-              <select id="java-exercise"></select>
-            </div>
-            <p id="java-challenge" data-java-challenge></p>
-            <div class="java-lab-console">
-              <div><h3 id="java-source-title">Código</h3><pre tabindex="0" aria-labelledby="java-source-title"><code data-java-code></code></pre></div>
-              <div><h3>Salida esperada</h3><pre data-java-output></pre></div>
-            </div>
-            <form>
-              <label for="java-answer">¿Qué va en <code>___</code>?</label>
-              <input id="java-answer" aria-describedby="java-challenge" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" required>
-              <div class="java-lab-actions">
-                <button type="submit" class="button button-primary">Comprobar</button>
-                <button type="button" class="button button-secondary" data-java-solution>Ver solución</button>
-                <button type="button" class="button button-secondary" data-java-download>Descargar Main.java</button>
-              </div>
-            </form>
-            <p role="status" data-java-status></p>
-            <details><summary>Ver pista</summary><p class="java-lab-help" data-java-hint></p></details>
-            <p class="java-lab-help">Para ejecutar el ejemplo descargado desde tu terminal con JDK 11 o posterior, usá <code>java Main.java</code>.</p>
-          </div>
-        </div>
+        <iframe id="java-lab-frame" class="java-lab-frame" src="./java-lab.html?v=1" title="Laboratorio interactivo de Java" sandbox="allow-scripts" referrerpolicy="no-referrer" loading="lazy"></iframe>
         <noscript>Activá JavaScript para usar el laboratorio.</noscript>
       </section>
 
@@ -228,7 +203,8 @@
   <script src="./downloads.js"></script>
   <script src="./app.js?v=cisco"></script>
   <script src="./dos-preview.js?v=12"></script>
-  <script src="./java-lab.js?v=2"></script>
+  <script src="./java-lab.js?v=3"></script>
   <script type="module" src="./network-lab.js?v=7"></script>
 </body>
 </html>
+
